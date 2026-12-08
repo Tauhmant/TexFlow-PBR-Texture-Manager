@@ -3,7 +3,7 @@ from pathlib import Path
 SUPPORTED_EXTENSIONS = [".png", ".jpg", ".jpeg", ".tga", ".tif", ".tiff", ".exr", ".bmp"]
 
 # Find supported texture files in a folder
-def scan_foler(folder_path):
+def scan_folder(folder_path):
     textures = []
 
     for file in Path(folder_path).rglob("*"):
