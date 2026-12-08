@@ -67,6 +67,14 @@ def group_textures(textures):
 
     return materials
 
+def generate_filename(file, material_name, texture_type):
+    if texture_type == "Unknown":
+        return file.name
+
+    extension = file.suffix.lower()
+
+    return f"{material_name}_{texture_type}{extension}"
+
 def main():
     print("Welcome to TexFlow!")
 
@@ -90,7 +98,13 @@ def main():
         print(f"\nMaterials: {material_name}")
 
         for texture in texture_list:
-            print(f"    {texture['file'].name} -> {texture['type']}")
+            new_name = generate_filename(
+                texture["file"],
+                material_name,
+                texture["type"]
+            )
+
+            print(f"    {texture['file'].name} -> {new_name}")
 
 if __name__ == "__main__":
     main()
