@@ -35,6 +35,38 @@ def recognize_texture(file):
 
     return "Unknown"    
 
+def get_material_name(file):
+    filename = file.stem.lower()
+    texture_type = recognize_texture(file)
+
+    if texture_type != "Unknown":
+        pattern = TEXTURE_TYPES[texture_type]
+        filename = re.sub(rf"(?<![a-z0-9])(?:{pattern})(?![a-z0-9])", "", filename)
+
+    filename = re.sub(r"(?<![a-z0-9])\d+k(?![a-z0-9])", "", filename)
+
+    filename = re.sub(r"[_\s-]+", "_", filename)
+    filename = filename.strip("_")
+
+    return filename or "unnamed"
+
+def group_textures(textures):
+    materials = {}
+
+    for texture in textures:
+        material_name = get_material_name(texture)
+        texture_type = recognize_texture(texture)
+
+        if material_name not in materials:
+            materials[material_name] = []
+
+        materials[material_name].append({
+            "file": texture,
+            "type": texture_type
+        })
+
+    return materials
+
 def main():
     print("Welcome to TexFlow!")
 
@@ -50,9 +82,15 @@ def main():
     # Display found textures
     print(f"\nFound {len(textures)} textures:")
 
-    for texture in textures:
-        texture_type = recognize_texture(texture)
-        print(f"{texture.name} -> {texture_type}")
+    materials = group_textures(textures)
+
+    print(f"Found {len(materials)} materials:")
+
+    for material_name, texture_list in materials.items():
+        print(f"\nMaterials: {material_name}")
+
+        for texture in texture_list:
+            print(f"    {texture['file'].name} -> {texture['type']}")
 
 if __name__ == "__main__":
     main()
