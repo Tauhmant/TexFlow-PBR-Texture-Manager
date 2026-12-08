@@ -34,8 +34,8 @@ As a 3D artist myself, I wanted to create something meaningful and a tool that I
  - proposal.md - original project plan and idea
  - README.md - documentation
 
- ## How to requirements
- Python 3.10 or newer is recommended
+## How to requirements
+Python 3.10 or newer is recommended
 
- Run the following command from the root of the repository:
- python src/project.py
+Run the following command from the root of the repository:
+python src/project.py
