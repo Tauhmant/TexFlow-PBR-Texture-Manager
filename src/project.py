@@ -17,6 +17,8 @@ TEXTURE_TYPES = {
     "Glossiness": r"glossiness|gloss"
 }
 
+REQUIRED_TEXTURES = ["BaseColor", "Normal", "Roughness", "Metallic"]
+
 # Find supported texture files in a folder
 def scan_folder(folder_path):
     textures = []
@@ -94,7 +96,7 @@ def generate_filename(file, material_name, texture_type):
 def get_unique_path(destination):
     counter = 1
     unique_path = destination
-    udim = get_udim
+    udim = get_udim(destination)
 
     while unique_path.exists():
         if udim:
@@ -129,6 +131,44 @@ def organize_textures(materials, output_folder):
 
     return copied_count
 
+def detect_missing_textures(texture_list):
+    availiable_types = []
+
+    for texture in texture_list:
+        availiable_types.append(texture["type"])
+
+    missing = []
+
+    for texture_type in REQUIRED_TEXTURES:
+        if texture_type not in availiable_types:
+            missing.append(texture_type)
+
+    return missing
+
+def check_udim_tiles(texture_list):
+    tiles = {}
+    
+    for texture in texture_list:
+        udim = get_udim(texture["file"])
+
+        if not udim:
+            continue
+
+        if udim not in tiles:
+            tiles[udim] = []
+
+        tiles[udim].append(texture)
+
+    missing_tiles = {}
+
+    for udim, textures in sorted(tiles.items()):
+        missing = detect_missing_textures(textures)
+
+        if missing:
+            missing_tiles[udim] = missing
+
+    return missing_tiles
+
 def main():
     print("Welcome to TexFlow!")
 
@@ -150,6 +190,18 @@ def main():
 
     for material_name, texture_list in materials.items():
         print(f"\nMaterials: {material_name}")
+
+        missing = detect_missing_textures(texture_list)
+
+        if missing:
+            print(f"    Missing: {', '.join(missing)}")
+        else:
+            print("     All expected textures found.")
+
+        missing_tiles = check_udim_tiles(texture_list)
+
+        for udim, missing_maps in missing_tiles.items():
+            print(f"    UDIM {udim} missing: {', '.join(missing_maps)}")
 
         for texture in texture_list:
             new_name = generate_filename(
