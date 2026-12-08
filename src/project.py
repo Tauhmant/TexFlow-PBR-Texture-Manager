@@ -4,7 +4,7 @@ import re
 SUPPORTED_EXTENSIONS = [".png", ".jpg", ".jpeg", ".tga", ".tif", ".tiff", ".exr", ".bmp"]
 
 TEXTURE_TYPES = {
-    "BaseColor": r"base[_ -]?color|albdeo|diffuse|diff|color|col",
+    "BaseColor": r"base[_ -]?color|albedo|diffuse|diff|color|col",
     "Normal": r"normal[_ -]?(gl|dx)?|nrm|nor",
     "Roughness": r"roughness|rough",
     "Metallic": r"metallic|metalness|metal",
