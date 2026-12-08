@@ -35,8 +35,19 @@ def recognize_texture(file):
 
     return "Unknown"    
 
+def get_udim(file):
+    match = re.search(r"\.(1\d{3}$)", file.stem)
+
+    if match and int(match.group(1)) >= 1001:
+        return match.group(1)
+
+    return None
+
 def get_material_name(file):
     filename = file.stem.lower()
+    udim = get_udim(file)
+    if udim:
+        filename = filename.removesuffix(f".{udim}")
     texture_type = recognize_texture(file)
 
     if texture_type != "Unknown":
@@ -72,6 +83,10 @@ def generate_filename(file, material_name, texture_type):
         return file.name
 
     extension = file.suffix.lower()
+    udim = get_udim(file)
+
+    if udim:
+        return f"{material_name}_{texture_type}.{udim}{extension}"
 
     return f"{material_name}_{texture_type}{extension}"
 
