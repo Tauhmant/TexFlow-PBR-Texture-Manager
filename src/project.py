@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import shutil
 
 SUPPORTED_EXTENSIONS = [".png", ".jpg", ".jpeg", ".tga", ".tif", ".tiff", ".exr", ".bmp"]
 
@@ -90,6 +91,44 @@ def generate_filename(file, material_name, texture_type):
 
     return f"{material_name}_{texture_type}{extension}"
 
+def get_unique_path(destination):
+    counter = 1
+    unique_path = destination
+    udim = get_udim
+
+    while unique_path.exists():
+        if udim:
+            name = destination.stem.removesuffix(f".{udim}")
+            new_name = f"{name}_{counter}.{udim}{destination.suffix}"
+        else:
+            new_name = f"{destination.stem}_{counter}{destination.suffix}"
+
+        unique_path = destination.with_name(new_name)
+        counter+=1
+
+    return unique_path
+
+def organize_textures(materials, output_folder):
+    output_path = Path(output_folder)
+    copied_count = 0
+
+    for material_name, texture_list in materials.items():
+        material_folder = output_path / material_name
+        material_folder.mkdir(parents=True, exist_ok=True)
+
+        for texture in texture_list:
+            source = texture["file"]
+
+            new_name = generate_filename(source, material_name, texture["type"])
+
+            destination = material_folder / new_name
+            destination = get_unique_path(destination)
+
+            shutil.copy2(source, destination)
+            copied_count += 1
+
+    return copied_count
+
 def main():
     print("Welcome to TexFlow!")
 
@@ -120,6 +159,29 @@ def main():
             )
 
             print(f"    {texture['file'].name} -> {new_name}")
+
+    choice = input("\nOrganize textures? (y/n): ")
+
+    if choice.lower() == "y":
+        output_folder = input("Enter output folder path: ")
+
+        if not output_folder.strip():
+            print("Invalid output folder.")
+            return
+
+        source_path = Path(folder_path).resolve()
+        output_path = Path(output_folder).resolve()
+
+        if output_path.is_relative_to(source_path):
+            print("Choose an output folder outisde the source folder.")
+            return
+
+        copied = organize_textures(materials, output_folder)
+
+        print(f"\nSuccessfully copied {copied} textures!")
+        print(f"Output folder: {output_folder}")
+    else:
+        print("Organization cancelled.")
 
 if __name__ == "__main__":
     main()
